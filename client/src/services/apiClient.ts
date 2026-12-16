@@ -15,25 +15,33 @@ export async function apiRequest<T>(
 ): Promise<T> {
   const { includeAuth = true, headers = {}, ...rest } = options
 
-  const finalHeaders: Record<string, string> = {
-    'Content-Type': 'application/json',
-    ...headers,
-  }
+  const finalHeaders = new Headers(headers)
+  if (!finalHeaders.has('Content-Type')) finalHeaders.set('Content-Type', 'application/json')
 
   // Add auth token if available and requested
   if (includeAuth) {
     const token = authService.getToken()
     if (token) {
-      finalHeaders['Authorization'] = `Bearer ${token}`
+      finalHeaders.set('Authorization', `Bearer ${token}`)
     }
   }
 
   const url = endpoint.startsWith('http') ? endpoint : `${API_URL}${endpoint}`
-
-  const response = await fetch(url, {
-    ...rest,
-    headers: finalHeaders,
-  })
+  const timeoutController = new AbortController()
+  const timeoutId = window.setTimeout(() => timeoutController.abort(), 15000)
+  let response: Response
+  try {
+    response = await fetch(url, {
+      ...rest,
+      headers: finalHeaders,
+      signal: rest.signal ?? timeoutController.signal,
+    })
+  } catch (error) {
+    if (timeoutController.signal.aborted) throw new Error('The school server took too long to respond. Check the API and database connection, then retry.')
+    throw error
+  } finally {
+    window.clearTimeout(timeoutId)
+  }
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({}))

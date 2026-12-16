@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react'
-import { Search, Download, Filter, Calendar } from 'lucide-react'
+import { useState, useMemo } from 'react'
+import { Search, Download, Filter } from 'lucide-react'
 
 interface User {
   id: string

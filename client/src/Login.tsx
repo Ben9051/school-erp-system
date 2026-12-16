@@ -1,8 +1,15 @@
 import { useState } from 'react'
 import { Mail, Lock, Eye, EyeOff, ShieldAlert, X } from 'lucide-react'
 import { authService } from './services/authService'
+import type { LoginResponse } from './services/authService'
 
-export default function Login() {
+interface LoginProps {
+  expectedRole?: string
+  onAuthenticated?: (user: LoginResponse['user']) => void
+  onCancel?: () => void
+}
+
+export default function Login({ expectedRole, onAuthenticated, onCancel }: LoginProps) {
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -22,8 +29,25 @@ export default function Login() {
     try {
       const response = await authService.login({ identifier, password })
 
+      const actualRole = response.user.role.toLowerCase().replace(/[\s-]+/g, '_')
+      const expected = expectedRole?.toLowerCase().replace(/[\s-]+/g, '_')
+      const roleAliases: Record<string, string[]> = {
+        examination_officer: ['examination_officer', 'exam_officer'],
+        finance: ['finance', 'finance_officer'],
+        student: ['student', 'parent', 'guardian'],
+      }
+      if (expected && !(roleAliases[expected] ?? [expected]).includes(actualRole)) {
+        authService.clearAuth()
+        throw new Error(`This account belongs to the ${response.user.role} portal, not the selected portal.`)
+      }
+
       // Store auth data
       authService.storeAuthData(response.token, response.user)
+
+      if (onAuthenticated) {
+        onAuthenticated(response.user)
+        return
+      }
 
       // Show success alert with redirect destination
       alert(`Login successful! Redirecting to ${response.user.redirectTo}`)
@@ -63,6 +87,7 @@ export default function Login() {
   return (
     <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
+        {onCancel && <button type="button" className="mb-4 text-sm text-slate-400 hover:text-white" onClick={onCancel}>Back to portal selection</button>}
         {/* Error Banner */}
         {error && (
           <div className="mb-6 bg-red-500/10 border border-red-500/30 rounded-lg p-4 flex items-start gap-3">
@@ -75,7 +100,7 @@ export default function Login() {
         <div className="bg-slate-800 rounded-2xl border border-slate-700 shadow-2xl p-8">
           {/* Header */}
           <h1 className="text-3xl font-bold text-white text-center mb-8 tracking-tight">
-            School ERP
+            School Portal Sign In
           </h1>
 
           {/* Form */}

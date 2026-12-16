@@ -1,9 +1,8 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { FileText, Download, Printer } from 'lucide-react'
 
 export default function AcademicReportCenter() {
   const [selectedReport, setSelectedReport] = useState('')
-  const [selectedFilter, setSelectedFilter] = useState('')
 
   const masterReports = [
     { id: 'all-students', label: 'All Students in School', count: '1,240' },

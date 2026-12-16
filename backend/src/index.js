@@ -2,21 +2,28 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { createClient } from '@supabase/supabase-js';
+import { createPortalRouter, createPublicSiteRouter } from './portalRoutes.js';
 
 dotenv.config();
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '15mb' }));
 
 const PORT = process.env.PORT || 5300;
 
 export const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY);
+const serviceSupabase = process.env.SUPABASE_SERVICE_ROLE_KEY
+  ? createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
+  : null;
 
 // Server Health Check Route
 app.get('/api/health', (req, res) => {
   res.json({ status: 'online', server: 'running smoothly' });
 });
+
+app.use('/api/public', createPublicSiteRouter({ supabase, serviceSupabase }));
+app.use('/api/portal', createPortalRouter({ supabase, serviceSupabase }));
 
 // Dual Login Route: Accepts Username OR Email
 app.post('/api/auth/login', async (req, res) => {

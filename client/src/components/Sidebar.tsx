@@ -1,4 +1,3 @@
-import React from 'react'
 import {
   BarChart3,
   Users,
@@ -8,6 +7,8 @@ import {
   ArrowRightLeft,
   ChevronLeft,
   Download,
+  FileDown,
+  Globe2,
   Settings,
 } from 'lucide-react'
 
@@ -28,6 +29,8 @@ export default function Sidebar({ activeModule, onModuleChange, isOpen, onClose 
     { id: 'advanced-reports', label: 'Report Generator', icon: Download },
     { id: 'clearouts', label: 'Clearouts & Transfers', icon: ArrowRightLeft },
     { id: 'settings', label: 'School Settings', icon: Settings },
+    { id: 'documents', label: 'Documents', icon: FileDown },
+    { id: 'website', label: 'Public Website', icon: Globe2 },
   ]
 
   return (

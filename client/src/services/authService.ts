@@ -78,6 +78,28 @@ class AuthService {
     return data
   }
 
+  async changePassword(password: string): Promise<void> {
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
+    const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+    const token = this.getToken()
+
+    if (!supabaseUrl || !supabaseAnonKey || !token) {
+      throw new Error('Sign in with your school account to change its password. Portal selection alone does not create an authenticated session.')
+    }
+
+    const response = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      method: 'PUT',
+      headers: {
+        apikey: supabaseAnonKey,
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ password }),
+    })
+    const data = await response.json().catch(() => ({}))
+    if (!response.ok) throw new Error(data.msg || data.message || data.error_description || 'Password update failed. Please sign in again and retry.')
+  }
+
   /**
    * Store authentication data in localStorage
    */

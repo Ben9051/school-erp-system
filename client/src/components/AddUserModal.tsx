@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { X } from 'lucide-react'
 import StudentForm from './forms/StudentForm'
 import TeacherForm from './forms/TeacherForm'
